@@ -12,6 +12,13 @@ in
   system.stateVersion = "23.11";
   users.motd = builtins.readFile ./altaria;
 
+  # === BUILD
+  nix.settings = {
+    max-jobs = 1;
+    cores = 1;
+  };
+  zramSwap.enable = true;
+
   # === AGE
   age.secrets = {
     restic-repository.file = ./secrets/restic-repository.age;
