@@ -26,6 +26,7 @@ opt("o", "winborder", "rounded")
 vim.cmd([[let no_ocaml_maps = 1]])
 
 require("config.lazy")
+require("config.review").setup()
 require("mappings")
 
 vim.lsp.enable({
@@ -59,10 +60,11 @@ vim.diagnostic.config({
 	},
 })
 
-vim.lsp.handlers["window/showMessage"] = function(_, result, ctx)
+local default_show_message = vim.lsp.handlers["window/showMessage"]
+vim.lsp.handlers["window/showMessage"] = function(err, result, ctx, config)
   if result.message:match("overly long loop turn") then
     return -- Suppress the notification
   end
   -- Fallback to default handler behavior
-  return vim.lsp.handlers["window/showMessage"](_, result, ctx)
+  return default_show_message(err, result, ctx, config)
 end

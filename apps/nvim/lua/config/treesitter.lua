@@ -1,6 +1,6 @@
 local M = {}
 
-local languages = {
+M.languages = {
 	"python",
 	"lua",
 	"rust",
@@ -11,10 +11,10 @@ local languages = {
 }
 
 M.setup = function()
-	require("nvim-treesitter").install(languages)
+	require("nvim-treesitter").install(M.languages)
 
 	vim.api.nvim_create_autocmd("FileType", {
-		pattern = languages,
+		pattern = M.languages,
 		callback = function()
 			vim.treesitter.start()
 		end,

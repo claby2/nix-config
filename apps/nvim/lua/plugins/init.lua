@@ -6,8 +6,11 @@ return {
 		opts = {},
 	},
 	{
-		"sindrets/diffview.nvim",
-		opts = {},
+		"esmuellert/codediff.nvim",
+		cmd = "CodeDiff",
+		opts = {
+			explorer = { view_mode = "tree" },
+		},
 	},
 	{
 		"claby2/codeview.nvim",
@@ -17,11 +20,7 @@ return {
 		"folke/todo-comments.nvim",
 		dependencies = { "nvim-lua/plenary.nvim" },
 		opts = {
-			keywords = {
-				REVIEW = { icon = " ", color = "info" },
-				CLAUDE = { icon = " ", color = "#FFA759", alt = { "REVIEW claude" } },
-				AUGGIE = { icon = " ", color = "#1AA049", alt = { "REVIEW auggie" } },
-			},
+			highlight = { max_line_len = false },
 		},
 	},
 	{

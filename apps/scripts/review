@@ -1,3 +1,74 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-nvim +":DiffviewOpen $*"
+# Usage: review [-b] [-C <dir> | --repo[=]<dir>] [revs...] [-- paths...]
+# Opens CodeDiff in nvim with the given arguments, except:
+# - `-b`: auto-detect the nearest stacked parent branch (falling back to main) and diff `<base>...`.
+# - `A..B`: CodeDiff has no A..B syntax, so translate it to "A B" (A...B is supported as-is).
+# Everything from `--` on is passed through untouched.
+
+# Prints `branch.<current>.base` if set, else the closest local branch on HEAD's first-parent
+# history since the default branch, else the default branch itself.
+detect_base() {
+	local dir=$1 cur main mb commit ref
+	cur=$(git -C "$dir" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+	if [[ -n $cur ]] && ref=$(git -C "$dir" config --get "branch.${cur}.base" 2>/dev/null) && [[ -n $ref ]]; then
+		echo "$ref"
+		return
+	fi
+	main=$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+	main=${main#origin/}
+	if [[ -z $main ]]; then
+		main=master
+		git -C "$dir" rev-parse --verify --quiet main >/dev/null && main=main
+	fi
+	mb=$(git -C "$dir" merge-base "$main" HEAD 2>/dev/null) || { echo "$main"; return; }
+	for commit in $(git -C "$dir" rev-list --first-parent "${mb}..HEAD"); do
+		ref=$(git -C "$dir" for-each-ref --points-at="$commit" --format='%(refname:short)' refs/heads/ \
+			| grep -vxF "$cur" | grep -v '^backup/' | head -n1 || true)
+		if [[ -n $ref ]]; then
+			echo "$ref"
+			return
+		fi
+	done
+	echo "$main"
+}
+
+repo=.
+auto_base=false
+revs=""
+while (($#)); do
+	case $1 in
+	--) break ;;
+	-b) auto_base=true ;;
+	-C | --repo)
+		if (($# > 1)); then
+			repo=$2
+			revs+=" $1 $2"
+			shift
+		else
+			revs+=" $1"
+		fi
+		;;
+	--repo=*)
+		repo=${1#--repo=}
+		revs+=" $1"
+		;;
+	*...*) revs+=" $1" ;;
+	*..*)
+		base=${1%%..*}
+		target=${1#*..}
+		revs+=" ${base:-HEAD} ${target:-HEAD}"
+		;;
+	*) revs+=" $1" ;;
+	esac
+	shift
+done
+
+if $auto_base; then
+	revs+=" $(detect_base "$repo")..."
+fi
+# Whatever is left starts at `--`.
+args="${revs# } $*"
+args=${args% }
+nvim +":CodeDiff ${args# }"

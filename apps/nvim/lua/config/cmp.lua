@@ -17,7 +17,6 @@ local options = {
 		{ name = "nvim_lsp" },
 		{ name = "buffer" },
 		{ name = "path" },
-		{ name = "cmdline" },
 	},
 }
 return options

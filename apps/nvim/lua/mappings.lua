@@ -67,9 +67,9 @@ map("n", "<leader>d", [[<cmd>lua require("notify").dismiss()<cr>]])
 map("n", "<leader>cvt", "<cmd>CodeViewTable<cr>", { desc = "Code View Table" })
 map("n", "<leader>cvd", "<cmd>CodeViewDiff<cr>", { desc = "Code View Diff" })
 
--- Diffview mappings
-map("n", "<leader>dvo", "<cmd>DiffviewOpen<cr>", { desc = "Diffview Open" })
-map("n", "<leader>dvc", "<cmd>DiffviewClose<cr>", { desc = "Diffview Close" })
+-- CodeDiff mappings
+map("n", "<leader>dvo", "<cmd>CodeDiff<cr>", { desc = "CodeDiff Open" })
+map("n", "<leader>dvc", "<cmd>tabclose<cr>", { desc = "CodeDiff Close" })
 
 -- Toggle virtual lines for diagnostics
 map("n", "<leader>v", function()
