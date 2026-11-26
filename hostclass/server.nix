@@ -15,7 +15,10 @@
     ];
   };
 
-  services.tailscale.useRoutingFeatures = "server";
+  services.tailscale = {
+    useRoutingFeatures = "server";
+    extraSetFlags = [ "--advertise-exit-node" ];
+  };
 
   services.earlyoom.enable = true;
 
