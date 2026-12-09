@@ -3,8 +3,7 @@ let
   cfg = config.homelab.files;
 in
 {
-  # A plain directory served over SMB to tailnet clients only. Data lives
-  # under /var/lib so it is covered by the host's restic backup.
+  # A plain directory served over SMB to tailnet clients only.
   #
   # Mount on macOS: Finder > Go > Connect to Server > smb://<host>/files
   options.homelab.files = {
@@ -28,9 +27,7 @@ in
   config = lib.mkIf cfg.enable {
     services.samba = {
       enable = true;
-      # Port 445 is only opened on tailscale0 below.
       openFirewall = false;
-      # NetBIOS name service and winbind are useless over tailscale.
       nmbd.enable = false;
       winbindd.enable = false;
       settings = {
@@ -39,9 +36,7 @@ in
           "server string" = config.networking.hostName;
           "server min protocol" = "SMB3_00";
           "map to guest" = "Never";
-          # Belt and braces with the firewall: only tailnet addresses.
-          # (Not `bind interfaces only`: smbd cannot bind dynamically and would
-          # fail at boot if tailscale0 appears after it starts.)
+          # only tailnet addresses.
           "hosts allow" = "100.64.0.0/10 fd7a:115c:a1e0::/48 127.0.0.1";
           "hosts deny" = "0.0.0.0/0 ::/0";
           # `fruit` is Samba's Apple compatibility module: it speaks the AAPL

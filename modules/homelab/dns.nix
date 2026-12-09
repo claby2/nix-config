@@ -6,8 +6,6 @@
   ...
 }:
 # Authoritative dnsmasq server for the internal TLD, serving the tailnet.
-# The zone is derived from every host's `homelab.hosting.<name>.internal`
-# (see hosting.nix); each record points at the owning host's tailnet IP.
 # Tailscale split DNS in the admin console routes the TLD to this host.
 let
   cfg = config.homelab.dns;
@@ -49,19 +47,14 @@ in
 
     services.dnsmasq = {
       enable = true;
-      # Don't make dnsmasq this host's own resolver — it has no upstreams
-      # and would break the host's general name resolution.
       resolveLocalQueries = false;
       settings = {
         interface = "tailscale0";
         # tailscale0 may appear after dnsmasq starts; bind dynamically
         # instead of failing at boot (vs bind-interfaces).
         bind-dynamic = true;
-        # No upstreams; queries outside the internal TLD are REFUSED —
-        # fine, since Tailscale split DNS only routes that TLD here.
         no-resolv = true;
         no-hosts = true;
-        # Authoritative for the internal TLD: unknown names => NXDOMAIN.
         local = "/${tld}/";
         address = map (r: "/${r.name}/${meta.tailscaleIPs.${r.host}}") records;
       };

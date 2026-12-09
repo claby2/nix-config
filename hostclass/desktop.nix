@@ -5,7 +5,6 @@
   ];
   hostclasses = [ "desktop" ];
 
-  # Launched from a TTY with `qtile start -b wayland`.
   services.xserver.windowManager.qtile = {
     enable = true;
     # Fixes a crash after all outputs disappear, e.g. turning off the only
@@ -37,16 +36,11 @@
   # Required for gamemode to renice games.
   users.users.claby2.extraGroups = [ "gamemode" ];
 
-  # Provides the file chooser that apps like waytrogen open through D-Bus.
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.common.default = "gtk";
   };
-  # Without a display manager nothing starts graphical-session.target, which
-  # can't be started directly, so portals never come up. qtile starts and stops
-  # this target instead (see apps/qtile/config.py), pulling it in for the
-  # session's lifetime.
   systemd.user.targets.qtile-session = {
     description = "qtile session";
     bindsTo = [ "graphical-session.target" ];

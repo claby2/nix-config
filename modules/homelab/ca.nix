@@ -5,12 +5,6 @@
   inputs,
   ...
 }:
-# Private ACME CA (step-ca) for the internal TLD, serving the tailnet at
-# https://<tailnet IP>:<port>. Addressed by IP rather than a name under the
-# TLD so it needs no DNS record of its own (the root permits tailnet IPs).
-# Hosts get certs for their internal names over ACME HTTP-01: step-ca
-# resolves the name via the internal DNS server and fetches the challenge
-# from that host's nginx on port 80.
 let
   cfg = config.homelab.ca;
   tld = meta.internalTld;
@@ -18,10 +12,6 @@ let
   ip = meta.tailscaleIPs.${me};
   # Hosts across the flake that run the CA (at most one; asserted below).
   caHosts = lib.filterAttrs (_: h: h.config.homelab.ca.server.enable) inputs.self.nixosConfigurations;
-  # agenix decrypts the key root-only, which step-ca's DynamicUser can't
-  # read. LoadCredential (below) has systemd copy it at start into a
-  # directory only this service can read. Spelled out because ca.json is
-  # static and can't expand $CREDENTIALS_DIRECTORY.
   keyCredential = "/run/credentials/step-ca.service/intermediate_key";
 in
 {
@@ -79,10 +69,6 @@ in
           dataSource = "/var/lib/step-ca/db";
         };
         authority = {
-          # No issuance policy: the root's name constraints already limit
-          # certs to the internal TLD and tailnet IPs, and HTTP-01 only
-          # passes for names the internal DNS server resolves. An exact
-          # allowlist would force redeploying this host before any new name.
           provisioners = [
             {
               type = "ACME";
@@ -101,11 +87,9 @@ in
 
     systemd.services.step-ca = {
       serviceConfig.LoadCredential = [ "intermediate_key:${cfg.server.intermediateKeyFile}" ];
-      # Bind the tailnet IP even if tailscale0 is not up yet.
       after = [ "tailscaled.service" ];
     };
 
-    # mkDefault: hosting.nix sets the same value when nginx binds the tailnet.
     boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = lib.mkDefault 1;
 
     networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ cfg.server.port ];

@@ -12,12 +12,6 @@
     ../modules/home
   ];
 
-  # In the end, we want $HOSTCLASS to display the machine's "highest-level" hostclass,
-  # meaning the one at the bottom of the inheritance chain with base being at the top.
-  # We leverage nix's list merging semantics whereby multiple definitions of `types.listOf`
-  # variable are merged with list concatenation, so the most specific hostclass can be
-  # defined last and take precedence.
-  # See: https://nlewo.github.io/nixos-manual-sphinx/development/option-types.xml.html#composed-types
   options.hostclasses = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [ "base" ];

@@ -5,13 +5,10 @@ _: {
     cherrim = "100.111.150.115";
     altaria = "100.71.84.105";
   };
-  # TLD for homelab-internal DNS; the zone itself is derived from each
-  # host's homelab.hosting.<name>.internal (see modules/homelab/dns.nix). Tailscale
-  # split DNS in the admin console routes this TLD to the dns server
+  # TLD for homelab-internal DNS.
+  # Tailscale split DNS in the admin console routes this TLD to the dns server
   # host's tailnet IP — update it there too if this ever changes.
   internalTld = "internal";
-  # Private CA for the internal TLD (keys in agenix; see secrets.nix).
-  # The root is name-constrained to the internal TLD and tailnet IPs.
   ca = {
     root = ./ca/root_ca.crt;
     intermediate = ./ca/intermediate_ca.crt;
