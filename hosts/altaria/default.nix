@@ -31,6 +31,11 @@ in
       owner = "freshrss";
       group = "freshrss";
     };
+    couchdb-admin = {
+      file = ./secrets/couchdb-admin.age;
+      owner = "couchdb";
+      group = "couchdb";
+    };
   };
 
   # === SERVICES
@@ -68,6 +73,7 @@ in
       gitea.public = "git.edwardwibowo.com";
       silph-collector.internal = "altaria.silph-collector";
       gatus.internal = "gatus";
+      couchdb.internal = "couchdb";
     };
     silph-collector = {
       enable = true;
@@ -90,6 +96,10 @@ in
     gitea = {
       enable = true;
       port = 3000;
+    };
+    couchdb = {
+      enable = true;
+      adminConfigFile = config.age.secrets.couchdb-admin.path;
     };
     gatus = {
       enable = true;

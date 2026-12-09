@@ -14,6 +14,7 @@
     # Services: daemon config only; each registers a vhost fragment with
     # hosting.nix and reads its own address back from there.
     ./services/gitea.nix
+    ./services/couchdb.nix
     ./services/personal.nix
     ./services/freshrss.nix
     ./services/files.nix

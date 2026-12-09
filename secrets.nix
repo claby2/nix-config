@@ -28,6 +28,10 @@ in
     key.altaria
     key.applin
   ];
+  "hosts/altaria/secrets/couchdb-admin.age".publicKeys = [
+    key.altaria
+    key.applin
+  ];
 
   # === Cherrim
   "hosts/cherrim/secrets/step-ca-intermediate-key.age".publicKeys = [
