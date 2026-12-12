@@ -37,6 +37,7 @@ in
             inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
             inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
             inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+            herdr
             uv
             delta
             pyright
@@ -67,6 +68,8 @@ in
           "nvim".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/nvim";
           "rift".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/rift";
           "kitty".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/kitty";
+          "herdr/config.toml".source =
+            config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/herdr/config.toml";
           "qtile".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/qtile";
           "fuzzel".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/fuzzel";
           "mako".source = config.lib.file.mkOutOfStoreSymlink "${cfg.nixConfigDirectory}/apps/mako";

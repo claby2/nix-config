@@ -1,0 +1,11 @@
+onboarding = false
+
+[ui.toast]
+delivery = "system"
+
+[theme]
+name = "kanagawa"
+auto_switch = false
+
+[ui]
+status_indicators = "symbols"
